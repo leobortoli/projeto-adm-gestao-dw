@@ -10,9 +10,10 @@
 
 if (!isset($_SESSION['usuario_id'])) {
     //Endereço do login (funciona em app/ e em app/acoes/):
-    $pastaDaPagina = dirname($_SERVER['SCRIPT_NAME']);
+    //(no Windows o dirname devolve "\" na raiz; por isso troca por "/" depois de cada dirname):
+    $pastaDaPagina = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME']));
     if (basename($pastaDaPagina) == 'acoes') {
-        $pastaDaPagina = dirname($pastaDaPagina);
+        $pastaDaPagina = str_replace('\\', '/', dirname($pastaDaPagina));
     }
     header('Location: ' . rtrim($pastaDaPagina, '/') . '/login.php?bloqueado=1');
     exit;
