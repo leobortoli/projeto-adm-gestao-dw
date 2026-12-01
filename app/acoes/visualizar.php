@@ -39,6 +39,7 @@ $atualizadoEm = date('d/m/Y H:i', strtotime($acao['atualizado_em']));
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Detalhes da ação - Painel ENADE</title>
     <link rel="stylesheet" href="../assets/vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="../assets/css/estilo.css">
 </head>
 <body class="bg-light">
     <nav class="navbar navbar-dark bg-primary mb-4">

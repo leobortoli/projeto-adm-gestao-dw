@@ -49,7 +49,6 @@ body {
 /* Tabela de resultado */
 .table th {
     color: var(--cor-principal);
-    width: 35%;
 }
 
 /* Título da página */
