@@ -3,6 +3,9 @@
 -- Murilo Alves
 -- Importar com o banco do projeto selecionado (apaga e recria as 4 tabelas).
 
+-- Garante os acentos certos mesmo importando pelo terminal (cliente mysql/mariadb):
+SET NAMES utf8mb4;
+
 -- APAGAR TABELAS ANTIGAS:
 DROP TABLE IF EXISTS acoes;
 DROP TABLE IF EXISTS resultados;
