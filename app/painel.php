@@ -1,41 +1,57 @@
 <?php
 // Projeto Final - Painel ENADE - Grupo 02
-// Painel: filtro de oferta e edição, mostrando o resultado ENADE que está no banco.
-// Murilo Alves (base). Falta: cards, barras, histórico e ações (resto do grupo).
+// Painel: filtro de oferta e edição, resultado ENADE e lista de ações da oferta.
+// Murilo Alves (base) / Leonardo de Bortoli (integração CRUD de ações).
 
-//Só entra quem fez login:
 require __DIR__ . '/includes/conexao.php';
 require __DIR__ . '/includes/autenticacao.php';
-
 const ORIGEM_OFICIAL = 'OFICIAL_INEP';
 
-//Ofertas do recorte (se a oferta da URL não existir, usa a primeira):
+// Só entra quem fez login:
+exigir_login();
+
+// Mensagem de retorno vinda de salvar.php ou excluir.php:
+$mensagemSucesso = $_SESSION['mensagem_sucesso'] ?? '';
+unset($_SESSION['mensagem_sucesso']);
+
+// Ofertas do recorte (se a oferta da URL não existir, usa a primeira):
 $ofertas = $conexao->query('SELECT id, curso, grau_academico, modalidade FROM ofertas ORDER BY id')->fetch_all(MYSQLI_ASSOC);
 $idOferta = $_GET['oferta'] ?? '';
-if (!in_array($idOferta, array_column($ofertas, 'id'))) {
+if (!in_array($idOferta, array_column($ofertas, 'id'), true)) {
     $idOferta = $ofertas[0]['id'];
 }
 
-//Edições (anos) da oferta, da mais nova para a mais antiga:
+// Edições (anos) da oferta, da mais nova para a mais antiga:
 $consulta = $conexao->prepare('SELECT ano FROM resultados WHERE oferta_id = ? ORDER BY ano DESC');
 $consulta->bind_param('s', $idOferta);
 $consulta->execute();
 $anos = array_column($consulta->get_result()->fetch_all(MYSQLI_ASSOC), 'ano');
 
-//Sem ano na URL, mostra a edição mais nova:
-$anoEscolhido = (int) ($_GET['ano'] ?? $anos[0]);
+// Sem ano na URL, mostra a edição mais nova:
+$anoEscolhido = (int) ($_GET['ano'] ?? ($anos[0] ?? 0));
 
-//Resultado da oferta e da edição escolhidas:
+// Resultado da oferta e da edição escolhidas:
 $consulta = $conexao->prepare('SELECT * FROM resultados WHERE oferta_id = ? AND ano = ?');
 $consulta->bind_param('si', $idOferta, $anoEscolhido);
 $consulta->execute();
 $resultado = $consulta->get_result()->fetch_assoc();
 
-//Participação = participantes / inscritos * 100:
+// Participação = participantes / inscritos * 100:
 $participacao = 'Não disponível';
 if ($resultado && $resultado['inscritos'] > 0) {
     $participacao = number_format($resultado['participantes'] / $resultado['inscritos'] * 100, 2, ',', '.') . '%';
 }
+
+// Ações de acompanhamento da oferta selecionada:
+$consultaAcoes = $conexao->prepare(
+    'SELECT id, titulo, situacao, responsavel, prazo, anexo_nome_original, anexo_arquivo
+     FROM acoes
+     WHERE oferta_id = ?
+     ORDER BY prazo ASC, id DESC'
+);
+$consultaAcoes->bind_param('s', $idOferta);
+$consultaAcoes->execute();
+$acoes = $consultaAcoes->get_result()->fetch_all(MYSQLI_ASSOC);
 ?>
 <!doctype html>
 <html lang="pt-BR">
@@ -56,6 +72,10 @@ if ($resultado && $resultado['inscritos'] > 0) {
 
     <main class="container pb-5">
         <h1 class="h3 mb-3">Painel de indicadores ENADE</h1>
+
+        <?php if ($mensagemSucesso !== ''): ?>
+            <div class="alert alert-success"><?= htmlspecialchars($mensagemSucesso) ?></div>
+        <?php endif; ?>
 
         <!-- Filtros: -->
         <form class="card card-body mb-4" method="get">
@@ -110,6 +130,61 @@ if ($resultado && $resultado['inscritos'] > 0) {
                 </div>
             </div>
         <?php endif; ?>
+
+        <!-- Ações de acompanhamento da oferta: -->
+        <section class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <strong>Ações de acompanhamento (<?= htmlspecialchars($idOferta) ?>)</strong>
+                <a class="btn btn-primary btn-sm" href="acoes/formulario.php?oferta=<?= urlencode($idOferta) ?>">+ Nova ação</a>
+            </div>
+            <div class="card-body">
+                <?php if (!$acoes): ?>
+                    <p class="text-secondary mb-0">Nenhuma ação cadastrada para esta oferta.</p>
+                <?php else: ?>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Título</th>
+                                    <th scope="col">Situação</th>
+                                    <th scope="col">Responsável</th>
+                                    <th scope="col">Prazo</th>
+                                    <th scope="col">Anexo</th>
+                                    <th scope="col" class="text-end">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($acoes as $acao): ?>
+                                    <tr>
+                                        <td><?= htmlspecialchars($acao['titulo']) ?></td>
+                                        <td><span class="badge text-bg-secondary"><?= htmlspecialchars($acao['situacao']) ?></span></td>
+                                        <td><?= htmlspecialchars($acao['responsavel']) ?></td>
+                                        <td><?= date('d/m/Y', strtotime($acao['prazo'])) ?></td>
+                                        <td>
+                                            <?php if (!empty($acao['anexo_arquivo'])): ?>
+                                                <a target="_blank" href="uploads/<?= rawurlencode($acao['anexo_arquivo']) ?>">
+                                                    <?= htmlspecialchars($acao['anexo_nome_original'] ?: 'Abrir') ?>
+                                                </a>
+                                            <?php else: ?>
+                                                <span class="text-secondary">—</span>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td class="text-end text-nowrap">
+                                            <a class="btn btn-outline-secondary btn-sm" href="acoes/visualizar.php?id=<?= (int) $acao['id'] ?>">Visualizar</a>
+                                            <a class="btn btn-outline-primary btn-sm" href="acoes/formulario.php?id=<?= (int) $acao['id'] ?>">Editar</a>
+                                            <form class="d-inline" method="post" action="acoes/excluir.php" onsubmit="return confirm('Tem certeza que deseja excluir esta ação?');">
+                                                <input type="hidden" name="id" value="<?= (int) $acao['id'] ?>">
+                                                <button class="btn btn-outline-danger btn-sm" type="submit">Excluir</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </section>
     </main>
 </body>
 </html>
