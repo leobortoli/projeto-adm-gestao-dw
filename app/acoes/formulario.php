@@ -88,7 +88,7 @@ $tituloPagina = $id ? 'Editar ação' : 'Nova ação';
             </div>
         <?php endif; ?>
 
-        <form class="card card-body shadow-sm" method="post" enctype="multipart/form-data" action="salvar.php" novalidate>
+        <form class="card card-body shadow-sm" method="post" enctype="multipart/form-data" action="salvar.php">
             <input type="hidden" name="id" value="<?= htmlspecialchars((string) $acao['id']) ?>">
 
             <div class="mb-3">
