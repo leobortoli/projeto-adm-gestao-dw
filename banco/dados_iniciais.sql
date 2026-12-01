@@ -48,3 +48,7 @@ INSERT INTO resultados (oferta_id, ano, inscritos, participantes, nota_formacao_
 ('O32', 2023, 45, 31, 45.43, 54.83, 2.9096, '3', 'Componente Específico com resultado superior à Formação Geral', 'Acompanhar o desempenho em Formação Geral', 'SIMULADO_DIDATICO', NULL, 'NÃO É RESULTADO OFICIAL DO ENADE'),
 ('O32', 2024, 43, 30, 47.96, 54.03, 2.7484, '3', 'Componente Específico com resultado superior à Formação Geral', 'Acompanhar o desempenho em Formação Geral', 'SIMULADO_DIDATICO', NULL, 'NÃO É RESULTADO OFICIAL DO ENADE'),
 ('O32', 2025, 38, 28, 48.4, 52.17, 2.7755, '3', 'Componente Específico com resultado superior à Formação Geral', 'Acompanhar o desempenho em Formação Geral', 'SIMULADO_DIDATICO', NULL, 'NÃO É RESULTADO OFICIAL DO ENADE');
+
+-- INSERIR AÇÕES:
+INSERT INTO acoes (oferta_id, titulo, descricao, situacao, responsavel, prazo, anexo_nome_original, anexo_arquivo) VALUES
+('O01', 'Oficina de revisão do Componente Específico', 'Ação de demonstração para reforçar os conteúdos de Componente Específico em Administração Presencial, com base nos indicadores da última edição do ENADE.', 'Em andamento', 'Coordenação do Curso', '2026-11-30', 'plano_acao_demo.pdf', 'demo_plano_acao.pdf');
