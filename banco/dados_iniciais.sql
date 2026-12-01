@@ -3,6 +3,9 @@
 -- (5 oficiais do Inep e 28 simulados). Importar depois do estrutura.sql.
 -- Murilo Alves
 
+-- Garante os acentos certos mesmo importando pelo terminal (cliente mysql/mariadb):
+SET NAMES utf8mb4;
+
 -- INSERIR USUÁRIO (login demo, senha enade2026):
 INSERT INTO usuarios (nome, login, senha) VALUES
 ('Usuário de demonstração', 'demo', '$2y$12$cWPclmruuh.tmBo5aT8x7.tDAtvIKT.EervuO6NLkgbJPdF3GSutC');
