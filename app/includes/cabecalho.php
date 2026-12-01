@@ -23,7 +23,7 @@ $paginaAtual = basename($_SERVER['PHP_SELF']);
                     <a class="nav-link <?= $paginaAtual == 'painel.php' ? 'active' : '' ?>" href="painel.php">Painel</a>
                 </li>
             </ul>
-            <span class="navbar-text me-3">Olá, <?= htmlspecialchars($_SESSION['usuario_nome']) ?></span>
+            <span class="navbar-text me-3 d-none d-sm-inline">Olá, <?= htmlspecialchars($_SESSION['usuario_nome']) ?></span>
             <a class="btn btn-outline-light btn-sm" href="logout.php">Sair</a>
         </div>
     </nav>
