@@ -77,7 +77,9 @@ $novoNomeOriginal = null;
 $destinoNovo = null;
 
 if ($arquivo && $arquivo['error'] !== UPLOAD_ERR_NO_FILE) {
-    if ($arquivo['error'] !== UPLOAD_ERR_OK) {
+    if ($arquivo['error'] === UPLOAD_ERR_INI_SIZE || $arquivo['error'] === UPLOAD_ERR_FORM_SIZE) {
+        $erros[] = 'O anexo deve ter no máximo 2 MB.';
+    } elseif ($arquivo['error'] !== UPLOAD_ERR_OK) {
         $erros[] = 'Falha ao enviar o anexo (código ' . $arquivo['error'] . ').';
     } elseif ($arquivo['size'] > TAMANHO_MAXIMO_ANEXO) {
         $erros[] = 'O anexo deve ter no máximo 2 MB.';
