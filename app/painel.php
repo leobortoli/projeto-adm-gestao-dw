@@ -53,22 +53,10 @@ $consultaAcoes->bind_param('s', $idOferta);
 $consultaAcoes->execute();
 $acoes = $consultaAcoes->get_result()->fetch_all(MYSQLI_ASSOC);
 ?>
-<!doctype html>
-<html lang="pt-BR">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Painel ENADE</title>
-    <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
-</head>
-<body class="bg-light">
-    <nav class="navbar navbar-dark bg-primary mb-4">
-        <div class="container">
-            <a class="navbar-brand" href="painel.php">Painel ENADE</a>
-            <span class="navbar-text ms-auto me-3">Olá, <?= htmlspecialchars($_SESSION['usuario_nome']) ?></span>
-            <a class="btn btn-outline-light btn-sm" href="logout.php">Sair</a>
-        </div>
-    </nav>
+<?php
+$tituloPagina = 'Painel ENADE';
+require 'includes/cabecalho.php';
+?>
 
     <main class="container pb-5">
         <h1 class="h3 mb-3">Painel de indicadores ENADE</h1>
@@ -186,5 +174,4 @@ $acoes = $consultaAcoes->get_result()->fetch_all(MYSQLI_ASSOC);
             </div>
         </section>
     </main>
-</body>
-</html>
+<?php require 'includes/rodape.php'; ?>
